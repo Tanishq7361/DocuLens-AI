@@ -1,0 +1,14 @@
+[
+  {
+    "evaluated_at": "2026-12-17T20:29:07.704686+00:00",
+    "model_name": "extractive-grounded-v1",
+    "prompt_version": "v1.0",
+    "llm_mode": "extractive_grounded",
+    "ndcg": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.7909,
+    "rubric_score": 0.9419,
+    "deterministic_pass_rate": 1.0,
+    "regression_status": "no_baseline"
+  }
+]

@@ -1,0 +1,1003 @@
+{
+  "dataset": "doculens-rag-eval-v1",
+  "num_documents": 3,
+  "num_chunks": 8,
+  "num_questions": 6,
+  "top_k": 3,
+  "llm_mode": "extractive_grounded",
+  "model_name": "extractive-grounded-v1",
+  "prompt_version": "v1.0",
+  "evaluated_at": "2026-12-17T20:29:07.704686+00:00",
+  "rubric": {
+    "response_correctness": {
+      "scale": "1-5",
+      "weight": 0.35,
+      "criteria": "Factual accuracy and completeness against reference answer and retrieved evidence."
+    },
+    "retrieval_quality": {
+      "scale": "1-5",
+      "weight": 0.25,
+      "criteria": "Relevance and ranking of retrieved passages for answering the query."
+    },
+    "faithfulness": {
+      "scale": "1-5",
+      "weight": 0.25,
+      "criteria": "Strict grounding in retrieved context with zero fabricated claims."
+    },
+    "tool_call_accuracy": {
+      "scale": "0-1",
+      "weight": 0.15,
+      "criteria": "Correct agent tool selection and valid structured arguments."
+    }
+  },
+  "tool_call_eval": {
+    "tool_selection_accuracy": 1.0,
+    "argument_accuracy": 1.0,
+    "overall_tool_accuracy": 1.0,
+    "total_cases": 4,
+    "cases": [
+      {
+        "id": "tc_1",
+        "expected_tool": "hybrid_retrieve",
+        "predicted_tool": "hybrid_retrieve",
+        "tool_match": true,
+        "args_match": true
+      },
+      {
+        "id": "tc_2",
+        "expected_tool": "extract_paper_insights",
+        "predicted_tool": "extract_paper_insights",
+        "tool_match": true,
+        "args_match": true
+      },
+      {
+        "id": "tc_3",
+        "expected_tool": "citation_verifier",
+        "predicted_tool": "citation_verifier",
+        "tool_match": true,
+        "args_match": true
+      },
+      {
+        "id": "tc_4",
+        "expected_tool": "query_expansion",
+        "predicted_tool": "query_expansion",
+        "tool_match": true,
+        "args_match": true
+      }
+    ]
+  },
+  "regression": {
+    "status": "no_baseline",
+    "max_allowed_drop": 0.05,
+    "regressions": [],
+    "deltas": {}
+  },
+  "calibration": {
+    "total_ratings": 0,
+    "within_one_agreement": null,
+    "mean_absolute_error": null,
+    "ratings": []
+  },
+  "modes": {
+    "vector": {
+      "metrics": {
+        "context_precision": 0.4444,
+        "context_recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 0.9866,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7084,
+        "citation_correctness": 1.0,
+        "deterministic_pass_rate": 0.9583,
+        "judge_correctness": 3.83,
+        "judge_retrieval_quality": 5.0,
+        "judge_faithfulness": 5.0,
+        "rubric_score": 0.9181
+      },
+      "questions": [
+        {
+          "question_id": "q1",
+          "question": "How does Reciprocal Rank Fusion combine sparse keyword search and dense vector search?",
+          "answer_preview": "Reciprocal Rank Fusion (RRF) combines ranked lists from sparse BM25/tsvector keyword search and dense vector search using the formula score = sum(1 / (k + rank)) with k=60. Dense vector retrieval alone often struggles wi",
+          "retrieved_ids": [
+            "rrf_c1",
+            "rag_c3",
+            "rag_c2"
+          ],
+          "relevant_ids": [
+            "rrf_c1"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8738,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q2",
+          "question": "Why does dense vector retrieval alone struggle with rare acronyms or specific identifiers?",
+          "answer_preview": "Dense vector retrieval alone often struggles with exact lexical matches such as rare acronyms, dataset identifiers, or specific hyperparameter names like BM25 or RRF. On SciFact and BioASQ benchmarks, hybrid retrieval wi",
+          "retrieved_ids": [
+            "rag_c3",
+            "rrf_c2",
+            "rag_c2"
+          ],
+          "relevant_ids": [
+            "rag_c3"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.92,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 5,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 1.0
+        },
+        {
+          "question_id": "q3",
+          "question": "What chunk size, overlap, and embedding dimensions were used in the SciFact and BioASQ experiments?",
+          "answer_preview": "All models were evaluated using 500-character chunks with 50-character overlap, 384-dimensional MiniLM embeddings, and top-15 candidate pooling before reranking to top-5. On SciFact and BioASQ benchmarks, hybrid retrieva",
+          "retrieved_ids": [
+            "rrf_c3",
+            "rrf_c2",
+            "rag_c3"
+          ],
+          "relevant_ids": [
+            "rrf_c3",
+            "rrf_c2"
+          ],
+          "context_precision": 0.6667,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6894,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q4",
+          "question": "How does Advanced RAG improve over Naive RAG?",
+          "answer_preview": "Naive RAG follows a traditional process of indexing, retrieval, and generation. Documents are split into fixed-size chunks, embedded with dense encoders, and retrieved via cosine similarity. RAGAS evaluates generation qu",
+          "retrieved_ids": [
+            "rag_c1",
+            "faith_c1",
+            "rag_c2"
+          ],
+          "relevant_ids": [
+            "rag_c2",
+            "rag_c1"
+          ],
+          "context_precision": 0.6667,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 0.9197,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.219,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 0.75,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": false
+          },
+          "judge": {
+            "response_correctness": 2,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.79
+        },
+        {
+          "question_id": "q5",
+          "question": "Which metrics does RAGAS use to evaluate retrieval and generation quality?",
+          "answer_preview": "RAGAS evaluates generation quality using Faithfulness (claims supported by retrieved context) and Answer Relevancy, alongside Context Precision and Context Recall for retrieval. Advanced RAG introduces pre-retrieval quer",
+          "retrieved_ids": [
+            "faith_c1",
+            "rag_c2",
+            "rag_c1"
+          ],
+          "relevant_ids": [
+            "faith_c1"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7455,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q6",
+          "question": "What are the limitations of LLM-as-a-judge evaluation metrics?",
+          "answer_preview": "LLM-as-a-judge metrics can exhibit verbosity bias; therefore, deterministic lexical grounding and citation-index verification remain essential safeguards against fabricated citations. RAGAS evaluates generation quality u",
+          "retrieved_ids": [
+            "faith_c2",
+            "faith_c1",
+            "rag_c3"
+          ],
+          "relevant_ids": [
+            "faith_c2"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8025,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        }
+      ]
+    },
+    "keyword": {
+      "metrics": {
+        "context_precision": 0.4444,
+        "context_recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7909,
+        "citation_correctness": 1.0,
+        "deterministic_pass_rate": 1.0,
+        "judge_correctness": 4.17,
+        "judge_retrieval_quality": 5.0,
+        "judge_faithfulness": 5.0,
+        "rubric_score": 0.9419
+      },
+      "questions": [
+        {
+          "question_id": "q1",
+          "question": "How does Reciprocal Rank Fusion combine sparse keyword search and dense vector search?",
+          "answer_preview": "Reciprocal Rank Fusion (RRF) combines ranked lists from sparse BM25/tsvector keyword search and dense vector search using the formula score = sum(1 / (k + rank)) with k=60. Naive RAG follows a traditional process of inde",
+          "retrieved_ids": [
+            "rrf_c1",
+            "rag_c1",
+            "rrf_c2"
+          ],
+          "relevant_ids": [
+            "rrf_c1"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8738,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q2",
+          "question": "Why does dense vector retrieval alone struggle with rare acronyms or specific identifiers?",
+          "answer_preview": "Dense vector retrieval alone often struggles with exact lexical matches such as rare acronyms, dataset identifiers, or specific hyperparameter names like BM25 or RRF. On SciFact and BioASQ benchmarks, hybrid retrieval wi",
+          "retrieved_ids": [
+            "rag_c3",
+            "rrf_c2",
+            "rrf_c1"
+          ],
+          "relevant_ids": [
+            "rag_c3"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.92,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 5,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 1.0
+        },
+        {
+          "question_id": "q3",
+          "question": "What chunk size, overlap, and embedding dimensions were used in the SciFact and BioASQ experiments?",
+          "answer_preview": "On SciFact and BioASQ benchmarks, hybrid retrieval with RRF followed by cross-encoder reranking improved Context Recall@5 by 14.2% over vector-only baselines. All models were evaluated using 500-character chunks with 50-",
+          "retrieved_ids": [
+            "rrf_c2",
+            "rrf_c3",
+            "rag_c2"
+          ],
+          "relevant_ids": [
+            "rrf_c3",
+            "rrf_c2"
+          ],
+          "context_precision": 0.6667,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6894,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q4",
+          "question": "How does Advanced RAG improve over Naive RAG?",
+          "answer_preview": "Advanced RAG introduces pre-retrieval query rewriting and post-retrieval reranking. Cross-encoder rerankers jointly encode the query and passage to score fine-grained relevance. Naive RAG follows a traditional process of",
+          "retrieved_ids": [
+            "rag_c2",
+            "rag_c1",
+            "rrf_c2"
+          ],
+          "relevant_ids": [
+            "rag_c2",
+            "rag_c1"
+          ],
+          "context_precision": 0.6667,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7143,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q5",
+          "question": "Which metrics does RAGAS use to evaluate retrieval and generation quality?",
+          "answer_preview": "RAGAS evaluates generation quality using Faithfulness (claims supported by retrieved context) and Answer Relevancy, alongside Context Precision and Context Recall for retrieval. Advanced RAG introduces pre-retrieval quer",
+          "retrieved_ids": [
+            "faith_c1",
+            "rag_c2",
+            "rag_c1"
+          ],
+          "relevant_ids": [
+            "faith_c1"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7455,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q6",
+          "question": "What are the limitations of LLM-as-a-judge evaluation metrics?",
+          "answer_preview": "LLM-as-a-judge metrics can exhibit verbosity bias; therefore, deterministic lexical grounding and citation-index verification remain essential safeguards against fabricated citations. Naive RAG follows a traditional proc",
+          "retrieved_ids": [
+            "faith_c2",
+            "rag_c1",
+            "rag_c3"
+          ],
+          "relevant_ids": [
+            "faith_c2"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8025,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        }
+      ]
+    },
+    "hybrid": {
+      "metrics": {
+        "context_precision": 0.4444,
+        "context_recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7909,
+        "citation_correctness": 1.0,
+        "deterministic_pass_rate": 1.0,
+        "judge_correctness": 4.17,
+        "judge_retrieval_quality": 5.0,
+        "judge_faithfulness": 5.0,
+        "rubric_score": 0.9419
+      },
+      "questions": [
+        {
+          "question_id": "q1",
+          "question": "How does Reciprocal Rank Fusion combine sparse keyword search and dense vector search?",
+          "answer_preview": "Reciprocal Rank Fusion (RRF) combines ranked lists from sparse BM25/tsvector keyword search and dense vector search using the formula score = sum(1 / (k + rank)) with k=60. Dense vector retrieval alone often struggles wi",
+          "retrieved_ids": [
+            "rrf_c1",
+            "rag_c3",
+            "rrf_c2"
+          ],
+          "relevant_ids": [
+            "rrf_c1"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8738,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q2",
+          "question": "Why does dense vector retrieval alone struggle with rare acronyms or specific identifiers?",
+          "answer_preview": "Dense vector retrieval alone often struggles with exact lexical matches such as rare acronyms, dataset identifiers, or specific hyperparameter names like BM25 or RRF. On SciFact and BioASQ benchmarks, hybrid retrieval wi",
+          "retrieved_ids": [
+            "rag_c3",
+            "rrf_c2",
+            "rrf_c1"
+          ],
+          "relevant_ids": [
+            "rag_c3"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.92,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 5,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 1.0
+        },
+        {
+          "question_id": "q3",
+          "question": "What chunk size, overlap, and embedding dimensions were used in the SciFact and BioASQ experiments?",
+          "answer_preview": "All models were evaluated using 500-character chunks with 50-character overlap, 384-dimensional MiniLM embeddings, and top-15 candidate pooling before reranking to top-5. On SciFact and BioASQ benchmarks, hybrid retrieva",
+          "retrieved_ids": [
+            "rrf_c3",
+            "rrf_c2",
+            "rag_c1"
+          ],
+          "relevant_ids": [
+            "rrf_c3",
+            "rrf_c2"
+          ],
+          "context_precision": 0.6667,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6894,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q4",
+          "question": "How does Advanced RAG improve over Naive RAG?",
+          "answer_preview": "Naive RAG follows a traditional process of indexing, retrieval, and generation. Documents are split into fixed-size chunks, embedded with dense encoders, and retrieved via cosine similarity. Advanced RAG introduces pre-r",
+          "retrieved_ids": [
+            "rag_c1",
+            "rag_c2",
+            "faith_c1"
+          ],
+          "relevant_ids": [
+            "rag_c2",
+            "rag_c1"
+          ],
+          "context_precision": 0.6667,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7143,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q5",
+          "question": "Which metrics does RAGAS use to evaluate retrieval and generation quality?",
+          "answer_preview": "RAGAS evaluates generation quality using Faithfulness (claims supported by retrieved context) and Answer Relevancy, alongside Context Precision and Context Recall for retrieval. Advanced RAG introduces pre-retrieval quer",
+          "retrieved_ids": [
+            "faith_c1",
+            "rag_c2",
+            "rag_c1"
+          ],
+          "relevant_ids": [
+            "faith_c1"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7455,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q6",
+          "question": "What are the limitations of LLM-as-a-judge evaluation metrics?",
+          "answer_preview": "LLM-as-a-judge metrics can exhibit verbosity bias; therefore, deterministic lexical grounding and citation-index verification remain essential safeguards against fabricated citations. Dense vector retrieval alone often s",
+          "retrieved_ids": [
+            "faith_c2",
+            "rag_c3",
+            "rag_c2"
+          ],
+          "relevant_ids": [
+            "faith_c2"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8025,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        }
+      ]
+    },
+    "hybrid_rerank": {
+      "metrics": {
+        "context_precision": 0.4444,
+        "context_recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7909,
+        "citation_correctness": 1.0,
+        "deterministic_pass_rate": 1.0,
+        "judge_correctness": 4.17,
+        "judge_retrieval_quality": 5.0,
+        "judge_faithfulness": 5.0,
+        "rubric_score": 0.9419
+      },
+      "questions": [
+        {
+          "question_id": "q1",
+          "question": "How does Reciprocal Rank Fusion combine sparse keyword search and dense vector search?",
+          "answer_preview": "Reciprocal Rank Fusion (RRF) combines ranked lists from sparse BM25/tsvector keyword search and dense vector search using the formula score = sum(1 / (k + rank)) with k=60. Dense vector retrieval alone often struggles wi",
+          "retrieved_ids": [
+            "rrf_c1",
+            "rag_c3",
+            "rag_c1"
+          ],
+          "relevant_ids": [
+            "rrf_c1"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8738,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q2",
+          "question": "Why does dense vector retrieval alone struggle with rare acronyms or specific identifiers?",
+          "answer_preview": "Dense vector retrieval alone often struggles with exact lexical matches such as rare acronyms, dataset identifiers, or specific hyperparameter names like BM25 or RRF. Naive RAG follows a traditional process of indexing, ",
+          "retrieved_ids": [
+            "rag_c3",
+            "rag_c1",
+            "rrf_c1"
+          ],
+          "relevant_ids": [
+            "rag_c3"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.92,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 5,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 1.0
+        },
+        {
+          "question_id": "q3",
+          "question": "What chunk size, overlap, and embedding dimensions were used in the SciFact and BioASQ experiments?",
+          "answer_preview": "All models were evaluated using 500-character chunks with 50-character overlap, 384-dimensional MiniLM embeddings, and top-15 candidate pooling before reranking to top-5. On SciFact and BioASQ benchmarks, hybrid retrieva",
+          "retrieved_ids": [
+            "rrf_c3",
+            "rrf_c2",
+            "rag_c1"
+          ],
+          "relevant_ids": [
+            "rrf_c3",
+            "rrf_c2"
+          ],
+          "context_precision": 0.6667,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6894,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q4",
+          "question": "How does Advanced RAG improve over Naive RAG?",
+          "answer_preview": "Advanced RAG introduces pre-retrieval query rewriting and post-retrieval reranking. Cross-encoder rerankers jointly encode the query and passage to score fine-grained relevance. Naive RAG follows a traditional process of",
+          "retrieved_ids": [
+            "rag_c2",
+            "rag_c1",
+            "faith_c1"
+          ],
+          "relevant_ids": [
+            "rag_c2",
+            "rag_c1"
+          ],
+          "context_precision": 0.6667,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7143,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q5",
+          "question": "Which metrics does RAGAS use to evaluate retrieval and generation quality?",
+          "answer_preview": "RAGAS evaluates generation quality using Faithfulness (claims supported by retrieved context) and Answer Relevancy, alongside Context Precision and Context Recall for retrieval. Naive RAG follows a traditional process of",
+          "retrieved_ids": [
+            "faith_c1",
+            "rag_c1",
+            "rag_c2"
+          ],
+          "relevant_ids": [
+            "faith_c1"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7455,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        },
+        {
+          "question_id": "q6",
+          "question": "What are the limitations of LLM-as-a-judge evaluation metrics?",
+          "answer_preview": "LLM-as-a-judge metrics can exhibit verbosity bias; therefore, deterministic lexical grounding and citation-index verification remain essential safeguards against fabricated citations. RAGAS evaluates generation quality u",
+          "retrieved_ids": [
+            "faith_c2",
+            "faith_c1",
+            "rag_c3"
+          ],
+          "relevant_ids": [
+            "faith_c2"
+          ],
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8025,
+          "citation_correctness": 1.0,
+          "deterministic_pass_rate": 1.0,
+          "deterministic_checks": {
+            "non_empty_answer": true,
+            "citation_bounds_valid": true,
+            "balanced_latex": true,
+            "key_facts_covered": true
+          },
+          "judge": {
+            "response_correctness": 4,
+            "retrieval_quality": 5,
+            "faithfulness": 5,
+            "judge_source": "deterministic_rubric",
+            "rationale": "Computed from rubric thresholds on token grounding, retrieval NDCG, and reference overlap."
+          },
+          "rubric_score": 0.93
+        }
+      ]
+    }
+  }
+}

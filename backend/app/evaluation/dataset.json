@@ -1,0 +1,110 @@
+{
+  "name": "doculens-rag-eval-v1",
+  "description": "Reproducible academic RAG evaluation dataset covering retrieval precision/recall/MRR and answer grounding.",
+  "documents": [
+    {
+      "doc_key": "rag_survey_2024",
+      "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+      "chunks": [
+        {
+          "id": "rag_c1",
+          "page_number": 2,
+          "section_name": "Methods",
+          "content": "Naive RAG follows a traditional process of indexing, retrieval, and generation. Documents are split into fixed-size chunks, embedded with dense encoders, and retrieved via cosine similarity."
+        },
+        {
+          "id": "rag_c2",
+          "page_number": 5,
+          "section_name": "Methods",
+          "content": "Advanced RAG introduces pre-retrieval query rewriting and post-retrieval reranking. Cross-encoder rerankers jointly encode the query and passage to score fine-grained relevance."
+        },
+        {
+          "id": "rag_c3",
+          "page_number": 9,
+          "section_name": "Limitations",
+          "content": "Dense vector retrieval alone often struggles with exact lexical matches such as rare acronyms, dataset identifiers, or specific hyperparameter names like BM25 or RRF."
+        }
+      ]
+    },
+    {
+      "doc_key": "hybrid_rrf_2023",
+      "title": "Hybrid Search and Reciprocal Rank Fusion in Scientific QA",
+      "chunks": [
+        {
+          "id": "rrf_c1",
+          "page_number": 3,
+          "section_name": "Methodology",
+          "content": "Reciprocal Rank Fusion (RRF) combines ranked lists from sparse BM25/tsvector keyword search and dense vector search using the formula score = sum(1 / (k + rank)) with k=60."
+        },
+        {
+          "id": "rrf_c2",
+          "page_number": 6,
+          "section_name": "Results",
+          "content": "On SciFact and BioASQ benchmarks, hybrid retrieval with RRF followed by cross-encoder reranking improved Context Recall@5 by 14.2% over vector-only baselines."
+        },
+        {
+          "id": "rrf_c3",
+          "page_number": 8,
+          "section_name": "Experimental Setup",
+          "content": "All models were evaluated using 500-character chunks with 50-character overlap, 384-dimensional MiniLM embeddings, and top-15 candidate pooling before reranking to top-5."
+        }
+      ]
+    },
+    {
+      "doc_key": "faithfulness_eval_2024",
+      "title": "Automated Faithfulness and Citation Grounding in Academic Assistants",
+      "chunks": [
+        {
+          "id": "faith_c1",
+          "page_number": 4,
+          "section_name": "Evaluation",
+          "content": "RAGAS evaluates generation quality using Faithfulness (claims supported by retrieved context) and Answer Relevancy, alongside Context Precision and Context Recall for retrieval."
+        },
+        {
+          "id": "faith_c2",
+          "page_number": 7,
+          "section_name": "Limitations",
+          "content": "LLM-as-a-judge metrics can exhibit verbosity bias; therefore, deterministic lexical grounding and citation-index verification remain essential safeguards against fabricated citations."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "question": "How does Reciprocal Rank Fusion combine sparse keyword search and dense vector search?",
+      "relevant_chunk_ids": ["rrf_c1"],
+      "expected_answer": "Reciprocal Rank Fusion combines sparse keyword and dense vector rankings using score = sum(1 / (k + rank)) with k=60."
+    },
+    {
+      "id": "q2",
+      "question": "Why does dense vector retrieval alone struggle with rare acronyms or specific identifiers?",
+      "relevant_chunk_ids": ["rag_c3"],
+      "expected_answer": "Dense vector retrieval alone often struggles with exact lexical matches such as rare acronyms, dataset identifiers, or specific hyperparameter names."
+    },
+    {
+      "id": "q3",
+      "question": "What chunk size, overlap, and embedding dimensions were used in the SciFact and BioASQ experiments?",
+      "relevant_chunk_ids": ["rrf_c3", "rrf_c2"],
+      "expected_answer": "The experiments used 500-character chunks with 50-character overlap, 384-dimensional MiniLM embeddings, and top-15 candidate pooling before reranking to top-5."
+    },
+    {
+      "id": "q4",
+      "question": "How does Advanced RAG improve over Naive RAG?",
+      "relevant_chunk_ids": ["rag_c2", "rag_c1"],
+      "expected_answer": "Advanced RAG adds pre-retrieval query rewriting and post-retrieval cross-encoder reranking that jointly encodes the query and passage."
+    },
+    {
+      "id": "q5",
+      "question": "Which metrics does RAGAS use to evaluate retrieval and generation quality?",
+      "relevant_chunk_ids": ["faith_c1"],
+      "expected_answer": "RAGAS uses Faithfulness and Answer Relevancy for generation quality, and Context Precision and Context Recall for retrieval."
+    },
+    {
+      "id": "q6",
+      "question": "What are the limitations of LLM-as-a-judge evaluation metrics?",
+      "relevant_chunk_ids": ["faith_c2"],
+      "expected_answer": "LLM-as-a-judge metrics can exhibit verbosity bias, making deterministic lexical grounding and citation-index verification essential safeguards."
+    }
+  ]
+}
