@@ -171,15 +171,11 @@ export default function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
         aria-label="Workspace Sidebar"
         style={
           {
-            background:
-              "linear-gradient(160deg, color-mix(in srgb, var(--surface-card) 26%, transparent) 0%, color-mix(in srgb, var(--surface-card) 8%, transparent) 55%, color-mix(in srgb, var(--surface-card) 18%, transparent) 100%)",
-            backdropFilter: "blur(28px) saturate(180%)",
-            WebkitBackdropFilter: "blur(28px) saturate(180%)",
+            background: "color-mix(in srgb, var(--surface-card) 6%, transparent)",
+            backdropFilter: "blur(16px)",
+            WebkitBackdropFilter: "blur(16px)",
             borderRight: isOpen
-              ? "1px solid color-mix(in srgb, var(--surface-card) 55%, transparent)"
-              : "none",
-            boxShadow: isOpen
-              ? "inset -1px 0 0 color-mix(in srgb, var(--surface-card) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--surface-card) 50%, transparent), 8px 0 32px -12px rgba(0,0,0,0.10)"
+              ? "1px solid color-mix(in srgb, var(--border-default) 22%, transparent)"
               : "none",
             "--sidebar-w": `${sidebarWidth}px`,
           } as CSSProperties
