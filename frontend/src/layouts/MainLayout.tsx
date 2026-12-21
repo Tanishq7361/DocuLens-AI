@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
-import { Flower2, Leaf, Moon, PanelLeftOpen, Sun } from "lucide-react";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { Eye, Flower2, Leaf, Moon, PanelLeftOpen, Sun } from "lucide-react";
 import AppSidebar from "../components/AppSidebar";
 import { cn } from "../lib/utils";
 import { isLocalPreviewEnabled } from "../lib/localPreview";
 import { useTheme, type AppTheme } from "../context/ThemeContext";
+import { useAuth } from "../context/AuthContext";
 
 export default function MainLayout() {
   const location = useLocation();
@@ -20,6 +21,7 @@ export default function MainLayout() {
     typeof window !== "undefined" ? window.innerWidth >= 1024 : true
   );
   const { theme, setTheme } = useTheme();
+  const { isGuest, logout } = useAuth();
 
   const themeOptions: { id: AppTheme; label: string; Icon: typeof Sun }[] = [
     { id: "light", label: "Aurora Light theme", Icon: Sun },
@@ -112,6 +114,30 @@ export default function MainLayout() {
             })}
           </div>
         </header>
+
+        {isGuest && (
+          <div
+            role="status"
+            data-testid="guest-mode-banner"
+            className="w-full px-4 py-1.5 flex items-center justify-center gap-2 text-xs font-medium backdrop-blur-md shrink-0"
+            style={{
+              background: "color-mix(in srgb, var(--surface-card) 28%, transparent)",
+              borderBottom: "1px solid color-mix(in srgb, var(--border-default) 45%, transparent)",
+              color: "var(--text-primary)",
+            }}
+          >
+            <Eye className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--theme-accent)" }} />
+            <span>Guest Mode (View Only) — You can explore all tabs, but uploads and edits are disabled.</span>
+            <Link
+              to="/login"
+              onClick={logout}
+              className="font-semibold underline hover:opacity-80 transition"
+              style={{ color: "var(--theme-accent)" }}
+            >
+              Sign in
+            </Link>
+          </div>
+        )}
 
         {isLocalPreviewEnabled() && (
           <div

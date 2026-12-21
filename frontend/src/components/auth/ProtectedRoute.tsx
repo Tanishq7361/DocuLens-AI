@@ -3,7 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import DocuLensLogo from "../DocuLensLogo";
 
 export default function ProtectedRoute() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isGuest, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -23,7 +23,7 @@ export default function ProtectedRoute() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !isGuest) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

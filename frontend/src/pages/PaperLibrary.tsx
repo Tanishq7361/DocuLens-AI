@@ -18,6 +18,7 @@ import {
   uploadPaperPdf,
 } from "../lib/api";
 import ChatMarkdown from "../components/chat/ChatMarkdown";
+import { useAuth } from "../context/AuthContext";
 import type { ChatMessage, CitationSource, PaperDetail } from "../types";
 
 const QUICK_PROMPTS_SINGLE = [
@@ -35,6 +36,7 @@ const QUICK_PROMPTS_MULTI = [
 const NOOP_CITATION = () => null;
 
 export default function PaperLibrary() {
+  const { isGuest } = useAuth();
   const [searchParams] = useSearchParams();
   const requestedPaperId = Number(searchParams.get("paper_id") || 0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -85,6 +87,12 @@ export default function PaperLibrary() {
   }, [chatMessages, scopeKey]);
 
   const loadPapers = async () => {
+    if (isGuest) {
+      setPapers([]);
+      setSelectedPaper(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -109,7 +117,7 @@ export default function PaperLibrary() {
 
   useEffect(() => {
     loadPapers();
-  }, []);
+  }, [isGuest]);
 
   useEffect(() => {
     if (requestedPaperId && papers.length > 0) {
@@ -127,6 +135,11 @@ export default function PaperLibrary() {
   }, [chatMessages, chatLoading]);
 
   const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (isGuest) {
+      setError("Guest mode is read-only. Please sign in to upload PDFs.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
@@ -146,6 +159,7 @@ export default function PaperLibrary() {
   };
 
   const handleReanalyze = async (paperId: number) => {
+    if (isGuest) return;
     setAnalyzing(true);
     setError(null);
     try {
@@ -164,6 +178,7 @@ export default function PaperLibrary() {
   };
 
   const handleDelete = async (paperId: number) => {
+    if (isGuest) return;
     try {
       await deletePaper(paperId);
       const remaining = papers.filter((p) => p.id !== paperId);
@@ -178,7 +193,7 @@ export default function PaperLibrary() {
   };
 
   const submitQuestion = async (rawQuestion: string) => {
-    if (!selectedPaper || !rawQuestion.trim() || chatLoading) return;
+    if (isGuest || !selectedPaper || !rawQuestion.trim() || chatLoading) return;
     const q = rawQuestion.trim();
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
@@ -700,15 +715,17 @@ export default function PaperLibrary() {
           />
           <button
             type="button"
-            disabled={uploading}
-            onClick={() => fileInputRef.current?.click()}
-            title="Upload PDF"
-            aria-label="Upload PDF"
+            disabled={uploading || isGuest}
+            onClick={() => {
+              if (!isGuest) fileInputRef.current?.click();
+            }}
+            title={isGuest ? "Sign in to upload PDFs" : "Upload PDF"}
+            aria-label={isGuest ? "Upload PDF disabled in guest mode" : "Upload PDF"}
             style={{
               backgroundColor: "var(--theme-accent-soft)",
               color: "var(--text-primary)",
             }}
-            className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 hover:opacity-85 transition cursor-pointer disabled:opacity-50"
+            className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 hover:opacity-85 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-5 h-5" />}
           </button>
@@ -717,9 +734,11 @@ export default function PaperLibrary() {
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            disabled={!selectedPaper || chatLoading}
+            disabled={isGuest || !selectedPaper || chatLoading}
             placeholder={
-              uploading
+              isGuest
+                ? "Guest mode (view only) — sign in to upload PDFs and ask questions..."
+                : uploading
                 ? "Uploading & analyzing PDF..."
                 : chatScope === "all" && papers.length > 1
                 ? `Ask or compare across all ${papers.length} uploaded PDFs...`
@@ -727,12 +746,12 @@ export default function PaperLibrary() {
                 ? `Ask anything about "${selectedPaper.title}"...`
                 : "Click + to upload a PDF first..."
             }
-            className="flex-1 bg-transparent px-2 py-1.5 text-sm sm:text-base font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none border-none"
+            className="flex-1 bg-transparent px-2 py-1.5 text-sm sm:text-base font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none border-none disabled:cursor-not-allowed"
           />
 
           <button
             type="submit"
-            disabled={!selectedPaper || !question.trim() || chatLoading}
+            disabled={isGuest || !selectedPaper || !question.trim() || chatLoading}
             style={{
               background: "var(--gradient-accent-btn)",
               color: "#FFFFFF",

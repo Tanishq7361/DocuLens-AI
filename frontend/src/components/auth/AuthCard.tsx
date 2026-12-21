@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import SocialLoginButtons from "./SocialLoginButtons";
 import DocuLensLogo from "../DocuLensLogo";
+import { useAuth } from "../../context/AuthContext";
 
 export const AUTH_INPUT_CLASS =
   "w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)]/65 backdrop-blur-md text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent)] transition";
@@ -35,6 +36,14 @@ export function AuthCard({
   footerLinkState,
   children,
 }: AuthCardProps) {
+  const navigate = useNavigate();
+  const { enterGuestMode } = useAuth();
+
+  const handleGuestVisit = () => {
+    enterGuestMode();
+    navigate(returnTo || "/dashboard", { replace: true });
+  };
+
   return (
     <div
       className="relative min-h-dvh w-full flex items-center justify-center p-4 sm:p-6 overflow-hidden"
@@ -98,6 +107,16 @@ export function AuthCard({
           onError={onError}
           className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mt-4"
         />
+
+        <button
+          type="button"
+          onClick={handleGuestVisit}
+          className="mt-3 w-full py-2.5 px-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)]/45 hover:bg-[var(--surface-card)]/70 backdrop-blur-md text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-2"
+          style={{ color: "var(--text-primary)" }}
+        >
+          <Eye className="w-3.5 h-3.5 shrink-0" />
+          <span>Continue as Guest (View Only)</span>
+        </button>
 
         {error && (
           <div className="mt-3 w-full p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2 transition-all">

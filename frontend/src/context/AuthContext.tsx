@@ -23,13 +23,27 @@ import {
   LOCAL_PREVIEW_USER,
 } from "../lib/localPreview";
 
+const GUEST_MODE_KEY = "doculens_guest_mode";
+
+export const GUEST_USER: UserProfile = {
+  id: -1,
+  email: "guest@doculens.ai",
+  name: "Guest Visitor",
+  avatar_url: null,
+  auth_provider: "guest",
+  is_active: true,
+  created_at: new Date().toISOString(),
+};
+
 interface AuthContextType {
   user: UserProfile | null;
   token: string | null;
   isAuthenticated: boolean;
+  isGuest: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, name?: string) => Promise<void>;
+  enterGuestMode: () => void;
   logout: () => void;
   setSession: (token: string, user: UserProfile) => void;
 }
@@ -39,15 +53,25 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [token, setToken] = useState<string | null>(getAuthToken());
+  const [isGuest, setIsGuest] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    // Restore user session if token exists (or initialize local-only dev preview session)
+    // Restore user session if token exists (or guest mode / local dev preview)
     const initAuth = async () => {
       const previewActive = isLocalPreviewEnabled();
       const existingToken = getAuthToken();
       if (!existingToken) {
-        if (previewActive) {
+        let guestStored = false;
+        try {
+          guestStored = sessionStorage.getItem(GUEST_MODE_KEY) === "true";
+        } catch {
+          guestStored = false;
+        }
+        if (guestStored) {
+          setIsGuest(true);
+          setUser(GUEST_USER);
+        } else if (previewActive) {
           setToken(LOCAL_PREVIEW_SESSION_TOKEN);
           setUser(LOCAL_PREVIEW_USER);
         }
@@ -81,10 +105,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     initAuth();
   }, []);
 
+  const clearGuestFlag = () => {
+    setIsGuest(false);
+    try {
+      sessionStorage.removeItem(GUEST_MODE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const enterGuestMode = () => {
+    clearAuthToken();
+    setToken(null);
+    setIsGuest(true);
+    setUser(GUEST_USER);
+    try {
+      sessionStorage.setItem(GUEST_MODE_KEY, "true");
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const login = async (email: string, password: string) => {
     setIsLoading(true);
     try {
       const data = await loginUser(email, password);
+      clearGuestFlag();
       setAuthToken(data.access_token);
       setToken(data.access_token);
       setUser(data.user);
@@ -97,6 +143,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       const data = await registerUser(email, password, name);
+      clearGuestFlag();
       setAuthToken(data.access_token);
       setToken(data.access_token);
       setUser(data.user);
@@ -106,12 +153,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    clearGuestFlag();
     clearAuthToken();
     setToken(null);
     setUser(null);
   };
 
   const setSession = (newToken: string, newUser: UserProfile) => {
+    clearGuestFlag();
     setAuthToken(newToken);
     setToken(newToken);
     setUser(newUser);
@@ -123,9 +172,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         token,
         isAuthenticated: !!token && !!user,
+        isGuest,
         isLoading,
         login,
         register,
+        enterGuestMode,
         logout,
         setSession,
       }}

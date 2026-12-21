@@ -43,7 +43,7 @@ function getInitialSidebarWidth(): number {
 export default function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { user, logout } = useAuth();
+  const { user, isGuest, logout } = useAuth();
   const [papers, setPapers] = useState<PaperDetail[]>([]);
   const [reviews, setReviews] = useState<ReviewHistoryItem[]>([]);
   const [sidebarWidth, setSidebarWidth] = useState<number>(getInitialSidebarWidth);
@@ -90,6 +90,11 @@ export default function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
   const pathname = location.pathname.toLowerCase();
 
   useEffect(() => {
+    if (isGuest) {
+      setPapers([]);
+      setReviews([]);
+      return;
+    }
     let active = true;
     fetchPapers()
       .then((res) => {
@@ -104,7 +109,7 @@ export default function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
     return () => {
       active = false;
     };
-  }, [location.pathname, location.search]);
+  }, [isGuest, location.pathname, location.search]);
 
   const navItems = [
     {
@@ -336,8 +341,8 @@ export default function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
             <button
               type="button"
               onClick={logout}
-              title="Sign Out"
-              aria-label="Sign Out"
+              title={isGuest ? "Sign In" : "Sign Out"}
+              aria-label={isGuest ? "Sign In" : "Sign Out"}
               className="p-2 rounded-lg hover:bg-red-500/10 hover:text-red-500 transition cursor-pointer shrink-0"
               style={{ color: "var(--text-secondary)" }}
             >
