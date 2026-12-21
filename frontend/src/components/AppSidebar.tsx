@@ -174,9 +174,7 @@ export default function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
             background: "color-mix(in srgb, var(--surface-card) 6%, transparent)",
             backdropFilter: "blur(16px)",
             WebkitBackdropFilter: "blur(16px)",
-            borderRight: isOpen
-              ? "1px solid color-mix(in srgb, var(--border-default) 22%, transparent)"
-              : "none",
+            borderRight: isOpen ? "2px solid var(--border-default)" : "none",
             "--sidebar-w": `${sidebarWidth}px`,
           } as CSSProperties
         }
