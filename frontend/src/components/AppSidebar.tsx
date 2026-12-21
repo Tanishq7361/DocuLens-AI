@@ -171,14 +171,20 @@ export default function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
         aria-label="Workspace Sidebar"
         style={
           {
-            background: "color-mix(in srgb, var(--surface-card) 18%, transparent)",
+            background:
+              "linear-gradient(160deg, color-mix(in srgb, var(--surface-card) 26%, transparent) 0%, color-mix(in srgb, var(--surface-card) 8%, transparent) 55%, color-mix(in srgb, var(--surface-card) 18%, transparent) 100%)",
+            backdropFilter: "blur(28px) saturate(180%)",
+            WebkitBackdropFilter: "blur(28px) saturate(180%)",
             borderRight: isOpen
-              ? "1px solid color-mix(in srgb, var(--border-default) 45%, transparent)"
+              ? "1px solid color-mix(in srgb, var(--surface-card) 55%, transparent)"
+              : "none",
+            boxShadow: isOpen
+              ? "inset -1px 0 0 color-mix(in srgb, var(--surface-card) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--surface-card) 50%, transparent), 8px 0 32px -12px rgba(0,0,0,0.10)"
               : "none",
             "--sidebar-w": `${sidebarWidth}px`,
           } as CSSProperties
         }
-        className={`fixed lg:static inset-y-0 left-0 z-50 flex flex-col w-[270px] shrink-0 overflow-hidden backdrop-blur-xl ${
+        className={`fixed lg:relative lg:z-10 inset-y-0 left-0 z-50 flex flex-col w-[270px] shrink-0 overflow-hidden ${
           isResizing ? "" : "transition-all duration-200 ease-in-out"
         } ${
           isOpen

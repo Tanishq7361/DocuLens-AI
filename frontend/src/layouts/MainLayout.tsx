@@ -37,23 +37,45 @@ export default function MainLayout() {
   return (
     <div
       id="main-layout"
-      className="flex h-dvh w-full overflow-hidden font-sans-ui text-[var(--text-primary)] transition-colors duration-300"
+      className="relative flex h-dvh w-full overflow-hidden font-sans-ui text-[var(--text-primary)] transition-colors duration-300"
       style={{
         backgroundColor: "var(--color-surface)",
         background: "var(--gradient-page-bg)",
       }}
     >
-      {/* ChatGPT-Style Sliding Left Sidebar */}
+      {/* Ambient gradient orbs behind the frosted-glass sidebar & navbar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full blur-3xl opacity-35"
+        style={{ background: "var(--gradient-accent-btn)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-10 w-[340px] h-[340px] rounded-full blur-3xl opacity-25"
+        style={{ background: "var(--theme-accent)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-20 right-1/4 w-[380px] h-[260px] rounded-full blur-3xl opacity-20"
+        style={{ background: "var(--theme-accent)" }}
+      />
+
+      {/* Crystal-Glass Left Sidebar */}
       <AppSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
       {/* Right Full-Width Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        {/* Slim Glassy Workspace Top Bar */}
+      <div className="relative z-10 flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        {/* Slim Crystal-Glass Workspace Top Bar */}
         <header
-          className="flex items-center justify-between px-4 sm:px-6 py-2.5 backdrop-blur-xl shrink-0"
+          className="flex items-center justify-between px-4 sm:px-6 py-2.5 shrink-0"
           style={{
-            background: "color-mix(in srgb, var(--surface-card) 18%, transparent)",
-            borderBottom: "1px solid color-mix(in srgb, var(--border-default) 45%, transparent)",
+            background:
+              "linear-gradient(180deg, color-mix(in srgb, var(--surface-card) 26%, transparent) 0%, color-mix(in srgb, var(--surface-card) 8%, transparent) 100%)",
+            backdropFilter: "blur(28px) saturate(180%)",
+            WebkitBackdropFilter: "blur(28px) saturate(180%)",
+            borderBottom: "1px solid color-mix(in srgb, var(--surface-card) 55%, transparent)",
+            boxShadow:
+              "inset 0 1px 0 color-mix(in srgb, var(--surface-card) 55%, transparent), 0 4px 20px -8px rgba(0,0,0,0.08)",
           }}
         >
           <div className="flex items-center gap-2.5">
