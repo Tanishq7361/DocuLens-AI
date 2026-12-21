@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   BarChart3,
@@ -22,12 +22,69 @@ interface AppSidebarProps {
   onClose: () => void;
 }
 
+const DEFAULT_SIDEBAR_WIDTH = 270;
+const MIN_SIDEBAR_WIDTH = 200;
+const MAX_SIDEBAR_WIDTH = 480;
+const SIDEBAR_WIDTH_STORAGE_KEY = "doculens_sidebar_width";
+
+function getInitialSidebarWidth(): number {
+  if (typeof window === "undefined") return DEFAULT_SIDEBAR_WIDTH;
+  try {
+    const saved = Number(localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY));
+    if (Number.isFinite(saved) && saved >= MIN_SIDEBAR_WIDTH && saved <= MAX_SIDEBAR_WIDTH) {
+      return saved;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_SIDEBAR_WIDTH;
+}
+
 export default function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { user, logout } = useAuth();
   const [papers, setPapers] = useState<PaperDetail[]>([]);
   const [reviews, setReviews] = useState<ReviewHistoryItem[]>([]);
+  const [sidebarWidth, setSidebarWidth] = useState<number>(getInitialSidebarWidth);
+  const [isResizing, setIsResizing] = useState(false);
+  const latestWidthRef = useRef(sidebarWidth);
+  latestWidthRef.current = sidebarWidth;
+
+  const startResizing = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsResizing(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isResizing) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const clamped = Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, e.clientX));
+      setSidebarWidth(clamped);
+    };
+
+    const handleMouseUp = () => {
+      setIsResizing(false);
+      try {
+        localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(latestWidthRef.current));
+      } catch {
+        // ignore storage errors
+      }
+    };
+
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+
+    return () => {
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [isResizing]);
 
   const currentTab = (searchParams.get("tab") || "").toLowerCase();
   const pathname = location.pathname.toLowerCase();
@@ -107,15 +164,43 @@ export default function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
 
       <aside
         aria-label="Workspace Sidebar"
-        style={{
-          background: "var(--gradient-card-surface)",
-        }}
-        className={`fixed lg:static inset-y-0 left-0 z-50 flex flex-col w-[270px] shrink-0 transition-all duration-200 ease-in-out overflow-hidden ${
+        style={
+          {
+            background: "var(--gradient-card-surface)",
+            "--sidebar-w": `${sidebarWidth}px`,
+          } as CSSProperties
+        }
+        className={`fixed lg:static inset-y-0 left-0 z-50 flex flex-col w-[270px] shrink-0 overflow-hidden ${
+          isResizing ? "" : "transition-all duration-200 ease-in-out"
+        } ${
           isOpen
-            ? "translate-x-0 lg:w-[270px] opacity-100"
+            ? "translate-x-0 lg:w-[var(--sidebar-w)] opacity-100"
             : "-translate-x-full lg:translate-x-0 lg:w-0 lg:opacity-0 lg:pointer-events-none"
         }`}
       >
+        {/* Desktop Drag-to-Resize Handle */}
+        {isOpen && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize sidebar"
+            title="Drag to resize sidebar (double-click to reset)"
+            onMouseDown={startResizing}
+            onDoubleClick={() => {
+              setSidebarWidth(DEFAULT_SIDEBAR_WIDTH);
+              try {
+                localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(DEFAULT_SIDEBAR_WIDTH));
+              } catch {
+                // ignore storage errors
+              }
+            }}
+            className={`hidden lg:block absolute top-0 right-0 w-1.5 h-full cursor-col-resize z-20 transition-colors ${
+              isResizing
+                ? "bg-[var(--theme-accent)]/60"
+                : "hover:bg-[var(--theme-accent)]/40"
+            }`}
+          />
+        )}
         {/* Top Brand + Collapse */}
         <div className="flex items-center justify-between px-4 py-3.5 shrink-0">
           <Link to="/" className="inline-flex items-center gap-2.5 no-underline">
