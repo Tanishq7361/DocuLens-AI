@@ -166,11 +166,14 @@ export default function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
         aria-label="Workspace Sidebar"
         style={
           {
-            background: "var(--gradient-card-surface)",
+            background: "color-mix(in srgb, var(--surface-card) 18%, transparent)",
+            borderRight: isOpen
+              ? "1px solid color-mix(in srgb, var(--border-default) 45%, transparent)"
+              : "none",
             "--sidebar-w": `${sidebarWidth}px`,
           } as CSSProperties
         }
-        className={`fixed lg:static inset-y-0 left-0 z-50 flex flex-col w-[270px] shrink-0 overflow-hidden ${
+        className={`fixed lg:static inset-y-0 left-0 z-50 flex flex-col w-[270px] shrink-0 overflow-hidden backdrop-blur-xl ${
           isResizing ? "" : "transition-all duration-200 ease-in-out"
         } ${
           isOpen

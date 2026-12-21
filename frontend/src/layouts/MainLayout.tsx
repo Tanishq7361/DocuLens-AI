@@ -46,10 +46,13 @@ export default function MainLayout() {
 
       {/* Right Full-Width Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        {/* Slim Workspace Top Bar */}
+        {/* Slim Glassy Workspace Top Bar */}
         <header
-          className="flex items-center justify-between px-4 sm:px-6 py-2.5 border-b border-[var(--border-default)] backdrop-blur-md shrink-0"
-          style={{ background: "color-mix(in srgb, var(--surface-card) 65%, transparent)" }}
+          className="flex items-center justify-between px-4 sm:px-6 py-2.5 backdrop-blur-xl shrink-0"
+          style={{
+            background: "color-mix(in srgb, var(--surface-card) 18%, transparent)",
+            borderBottom: "1px solid color-mix(in srgb, var(--border-default) 45%, transparent)",
+          }}
         >
           <div className="flex items-center gap-2.5">
             {!isSidebarOpen && (
