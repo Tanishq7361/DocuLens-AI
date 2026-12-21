@@ -46,6 +46,53 @@ export async function fetchHealthStatus() {
   return res.json();
 }
 
+const GET_CACHE_TTL_MS = 30_000;
+const responseCache = new Map<string, { data: unknown; expiresAt: number }>();
+const inflightRequests = new Map<string, Promise<unknown>>();
+
+function invalidateApiCache(prefix?: string): void {
+  if (!prefix) {
+    responseCache.clear();
+    inflightRequests.clear();
+    return;
+  }
+  for (const key of responseCache.keys()) {
+    if (key.startsWith(prefix)) responseCache.delete(key);
+  }
+  for (const key of inflightRequests.keys()) {
+    if (key.startsWith(prefix)) inflightRequests.delete(key);
+  }
+}
+
+async function cachedGetJson<T>(
+  cacheKey: string,
+  fetcher: () => Promise<T>,
+  ttlMs: number = GET_CACHE_TTL_MS
+): Promise<T> {
+  const now = Date.now();
+  const cached = responseCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return cached.data as T;
+  }
+
+  const inflight = inflightRequests.get(cacheKey);
+  if (inflight) {
+    return inflight as Promise<T>;
+  }
+
+  const promise = fetcher()
+    .then((data) => {
+      responseCache.set(cacheKey, { data, expiresAt: Date.now() + ttlMs });
+      return data;
+    })
+    .finally(() => {
+      inflightRequests.delete(cacheKey);
+    });
+
+  inflightRequests.set(cacheKey, promise);
+  return promise;
+}
+
 export async function createReviewTask(query: string, maxPapers: number = 10) {
   const res = await fetch(`${getApiBaseUrl()}/reviews/`, {
     method: "POST",
@@ -59,6 +106,7 @@ export async function createReviewTask(query: string, maxPapers: number = 10) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.detail || `Failed to initiate review task: ${res.statusText}`);
   }
+  invalidateApiCache("reviews:");
   return res.json();
 }
 
@@ -168,23 +216,25 @@ export async function sendReviewChatMessage(
 }
 
 export async function fetchPastReviews(limit: number = 20) {
-  try {
-    const res = await fetch(`${getApiBaseUrl()}/reviews/?limit=${limit}`, {
-      headers: {
-        "Content-Type": "application/json",
-        ...getAuthHeaders(),
-      },
-    });
-    if (!res.ok) {
-      throw new Error(`Failed to fetch past reviews: ${res.statusText}`);
+  return cachedGetJson(`reviews:${limit}`, async () => {
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/reviews/?limit=${limit}`, {
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to fetch past reviews: ${res.statusText}`);
+      }
+      return await res.json();
+    } catch (err) {
+      if (isLocalPreviewEnabled()) {
+        return getLocalPreviewPastReviews();
+      }
+      throw err;
     }
-    return await res.json();
-  } catch (err) {
-    if (isLocalPreviewEnabled()) {
-      return getLocalPreviewPastReviews();
-    }
-    throw err;
-  }
+  });
 }
 
 export function getReviewPdfDownloadUrl(reviewId: string): string {
@@ -205,6 +255,7 @@ export function setAuthToken(token: string): void {
 
 export function clearAuthToken(): void {
   localStorage.removeItem("doculens_token");
+  invalidateApiCache();
   if (typeof window !== "undefined" && window.sessionStorage) {
     try {
       const keysToRemove: string[] = [];
@@ -377,21 +428,25 @@ export async function uploadPaperPdf(
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || `Failed to upload PDF: ${res.statusText}`);
   }
+  invalidateApiCache("papers:");
   return res.json();
 }
 
 export async function fetchPapers(reviewId?: number): Promise<PaperListResponse> {
-  const query = reviewId !== undefined ? `?review_id=${reviewId}` : "";
-  const res = await fetch(`${getApiBaseUrl()}/papers/${query}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...getAuthHeaders(),
-    },
+  const key = `papers:${reviewId !== undefined ? reviewId : "all"}`;
+  return cachedGetJson(key, async () => {
+    const query = reviewId !== undefined ? `?review_id=${reviewId}` : "";
+    const res = await fetch(`${getApiBaseUrl()}/papers/${query}`, {
+      headers: {
+        "Content-Type": "application/json",
+        ...getAuthHeaders(),
+      },
+    });
+    if (!res.ok) {
+      throw new Error(`Failed to fetch papers: ${res.statusText}`);
+    }
+    return res.json();
   });
-  if (!res.ok) {
-    throw new Error(`Failed to fetch papers: ${res.statusText}`);
-  }
-  return res.json();
 }
 
 export async function analyzePaper(paperId: number): Promise<PaperStructuredInsights> {
@@ -406,6 +461,7 @@ export async function analyzePaper(paperId: number): Promise<PaperStructuredInsi
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || `Failed to analyze paper: ${res.statusText}`);
   }
+  invalidateApiCache("papers:");
   return res.json();
 }
 
@@ -463,16 +519,23 @@ export async function deletePaper(paperId: number): Promise<void> {
   if (!res.ok) {
     throw new Error(`Failed to delete paper: ${res.statusText}`);
   }
+  invalidateApiCache("papers:");
 }
 
 export async function fetchEvaluationResults(): Promise<EvaluationReport> {
-  const res = await fetch(`${getApiBaseUrl()}/evaluation/results`, {
-    headers: { "Content-Type": "application/json" },
-  });
-  if (!res.ok) {
-    throw new Error(`Failed to fetch evaluation results: ${res.statusText}`);
-  }
-  return res.json();
+  return cachedGetJson(
+    "evaluation:results",
+    async () => {
+      const res = await fetch(`${getApiBaseUrl()}/evaluation/results`, {
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to fetch evaluation results: ${res.statusText}`);
+      }
+      return res.json();
+    },
+    60_000
+  );
 }
 
 export async function runEvaluation(
@@ -498,6 +561,7 @@ export async function runEvaluation(
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || `Failed to run evaluation: ${res.statusText}`);
   }
+  invalidateApiCache("evaluation:");
   return res.json();
 }
 
@@ -520,6 +584,7 @@ export async function submitHumanCalibration(payload: {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || `Failed to submit calibration rating: ${res.statusText}`);
   }
+  invalidateApiCache("evaluation:");
   return res.json();
 }
 
@@ -535,5 +600,6 @@ export async function promoteEvaluationBaseline(): Promise<{ status: string }> {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || `Failed to promote baseline: ${res.statusText}`);
   }
+  invalidateApiCache("evaluation:");
   return res.json();
 }

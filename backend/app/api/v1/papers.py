@@ -18,6 +18,11 @@ from app.schemas.chat import ChatRequest, ChatResponse, CitationSource
 from app.schemas.paper import PaperDetailResponse, PaperListResponse
 from app.services.chat_service import generate_rag_chat_response
 from app.services.pdf_service import extract_pdf_with_pages
+from app.services.redis_service import (
+    delete_cached_query,
+    get_cached_query,
+    set_cached_query,
+)
 from app.services.retrieval_service import hybrid_retrieve
 from app.services.vector_service import store_paper_chunks
 
@@ -163,6 +168,10 @@ async def upload_paper_pdf(
     )
     await db.commit()
     await db.refresh(paper)
+    await delete_cached_query(
+        f"papers_list:{current_user.id}:all",
+        *([] if review_id is None else [f"papers_list:{current_user.id}:{review_id}"]),
+    )
 
     return _to_paper_detail(paper, chunk_count=len(chunks))
 
@@ -173,7 +182,12 @@ async def list_papers(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """List papers belonging to the authenticated user."""
+    """List papers belonging to the authenticated user (Redis-cached for 60s)."""
+    cache_key = f"papers_list:{current_user.id}:{review_id if review_id is not None else 'all'}"
+    cached = await get_cached_query(cache_key, as_json=True)
+    if isinstance(cached, dict) and "papers" in cached and "total" in cached:
+        return PaperListResponse(**cached)
+
     stmt = select(Paper).where(Paper.user_id == current_user.id)
     if review_id is not None:
         stmt = stmt.where(Paper.review_id == review_id)
@@ -183,7 +197,9 @@ async def list_papers(
     papers = list(result.scalars().all())
 
     if not papers:
-        return PaperListResponse(papers=[], total=0)
+        empty_payload = {"papers": [], "total": 0}
+        await set_cached_query(cache_key, empty_payload, expire_seconds=60)
+        return PaperListResponse(**empty_payload)
 
     paper_ids = [p.id for p in papers]
     counts_stmt = (
@@ -195,7 +211,9 @@ async def list_papers(
     counts_map = {pid: int(cnt) for pid, cnt in counts_res.all()}
 
     items = [_to_paper_detail(p, chunk_count=counts_map.get(p.id, 0)) for p in papers]
-    return PaperListResponse(papers=items, total=len(items))
+    response = PaperListResponse(papers=items, total=len(items))
+    await set_cached_query(cache_key, response.model_dump(), expire_seconds=60)
+    return response
 
 
 @router.get(
@@ -252,6 +270,10 @@ async def analyze_paper(
     )
     paper.structured_insights = insights.model_dump()
     await db.commit()
+    await delete_cached_query(
+        f"papers_list:{current_user.id}:all",
+        *([] if paper.review_id is None else [f"papers_list:{current_user.id}:{paper.review_id}"]),
+    )
     return insights
 
 
@@ -282,7 +304,12 @@ async def chat_across_papers(
         history=history,
     )
     citations = [CitationSource(**c) for c in rag_res.get("citations", [])]
-    return ChatResponse(answer=rag_res["answer"], citations=citations)
+    return ChatResponse(
+        answer=rag_res["answer"],
+        citations=citations,
+        cached=bool(rag_res.get("cached", False)),
+        latency_ms=rag_res.get("latency_ms"),
+    )
 
 
 @router.post(
@@ -349,7 +376,12 @@ async def chat_with_paper(
         history=history,
     )
     citations = [CitationSource(**c) for c in rag_res.get("citations", [])]
-    return ChatResponse(answer=rag_res["answer"], citations=citations)
+    return ChatResponse(
+        answer=rag_res["answer"],
+        citations=citations,
+        cached=bool(rag_res.get("cached", False)),
+        latency_ms=rag_res.get("latency_ms"),
+    )
 
 
 @router.delete(
@@ -369,5 +401,10 @@ async def delete_paper(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Paper not found.")
     _check_paper_access(paper, current_user)
 
+    review_id = paper.review_id
     await db.delete(paper)
     await db.commit()
+    await delete_cached_query(
+        f"papers_list:{current_user.id}:all",
+        *([] if review_id is None else [f"papers_list:{current_user.id}:{review_id}"]),
+    )

@@ -78,6 +78,17 @@ async def set_cached_query(
         return False
 
 
+async def delete_cached_query(*keys: str) -> int:
+    """Delete one or more cached keys from Redis (best-effort)."""
+    if not keys:
+        return 0
+    client = get_redis_client()
+    try:
+        return int(await client.delete(*keys))
+    except Exception:
+        return 0
+
+
 async def check_redis_connection() -> bool:
     """Execute a ping check against the Redis server for health status."""
     client = get_redis_client()

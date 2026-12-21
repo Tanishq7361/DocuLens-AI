@@ -15,8 +15,14 @@ from app.evaluation.evaluators import (
 )
 from app.evaluation.runner import DEFAULT_RESULTS_PATH, run_evaluation
 from app.models.user import User
+from app.services.redis_service import (
+    delete_cached_query,
+    get_cached_query,
+    set_cached_query,
+)
 
 router = APIRouter()
+EVAL_RESULTS_CACHE_KEY = "eval:results:latest"
 
 
 class CalibrationRequest(BaseModel):
@@ -31,7 +37,11 @@ class CalibrationRequest(BaseModel):
 
 @router.get("/results", summary="Get latest RAG evaluation benchmark results")
 async def get_evaluation_results() -> dict[str, Any]:
-    """Return stored RAG ablation evaluation results (runs evaluation if missing)."""
+    """Return stored RAG ablation evaluation results (Redis-cached for 5 min)."""
+    cached = await get_cached_query(EVAL_RESULTS_CACHE_KEY, as_json=True)
+    if isinstance(cached, dict) and cached:
+        return cached
+
     if DEFAULT_RESULTS_PATH.exists():
         data = json.loads(DEFAULT_RESULTS_PATH.read_text(encoding="utf-8"))
         # Backfill calibration & history if viewing an older results file
@@ -41,8 +51,11 @@ async def get_evaluation_results() -> dict[str, Any]:
                 data["history"] = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
             except Exception:
                 data["history"] = []
+        await set_cached_query(EVAL_RESULTS_CACHE_KEY, data, expire_seconds=300)
         return data
-    return await run_evaluation(use_llm=False)
+    data = await run_evaluation(use_llm=False)
+    await set_cached_query(EVAL_RESULTS_CACHE_KEY, data, expire_seconds=300)
+    return data
 
 
 @router.post("/run", summary="Run reproducible RAG evaluation across all 4 retrieval modes")
@@ -55,12 +68,14 @@ async def trigger_evaluation_run(
 ) -> dict[str, Any]:
     """Execute the evaluation pipeline and persist updated results."""
     _ = current_user
-    return await run_evaluation(
+    data = await run_evaluation(
         top_k=max(1, min(top_k, 10)),
         use_llm=use_llm,
         model_name=model_name,
         prompt_version=prompt_version,
     )
+    await delete_cached_query(EVAL_RESULTS_CACHE_KEY)
+    return data
 
 
 @router.post("/calibrate", summary="Submit human evaluation score for LLM-as-a-Judge calibration")
@@ -70,13 +85,15 @@ async def submit_human_calibration(
 ) -> dict[str, Any]:
     """Record a 1-5 human rating and recompute agreement/MAE against LLM-as-a-Judge."""
     _ = current_user
-    return save_human_calibration_rating(
+    res = save_human_calibration_rating(
         question_id=payload.question_id,
         mode=payload.mode,
         human_score=payload.human_score,
         judge_score=payload.judge_score,
         notes=payload.notes,
     )
+    await delete_cached_query(EVAL_RESULTS_CACHE_KEY)
+    return res
 
 
 @router.post("/baseline", summary="Promote latest evaluation run as regression baseline")
@@ -94,4 +111,5 @@ async def promote_baseline(
         DEFAULT_RESULTS_PATH.read_text(encoding="utf-8"),
         encoding="utf-8",
     )
+    await delete_cached_query(EVAL_RESULTS_CACHE_KEY)
     return {"status": "baseline_updated"}
