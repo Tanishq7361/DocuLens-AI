@@ -12,13 +12,21 @@ logger = logging.getLogger(__name__)
 redis_client: Optional[aioredis.Redis] = None
 
 
+def _sanitize_redis_url(raw_url: str) -> str:
+    """Strip accidental quotes or whitespace from REDIS_URL."""
+    return raw_url.strip().strip('"').strip("'").strip()
+
+
 def get_redis_client() -> aioredis.Redis:
     """Get or create the global async Redis client instance."""
     global redis_client
     if redis_client is None:
         redis_client = aioredis.from_url(
-            settings.REDIS_URL,
+            _sanitize_redis_url(settings.REDIS_URL),
             decode_responses=True,
+            socket_connect_timeout=5,
+            socket_timeout=5,
+            health_check_interval=30,
         )
     return redis_client
 

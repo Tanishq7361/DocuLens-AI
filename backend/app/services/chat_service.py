@@ -1,12 +1,15 @@
 """RAG Literature Review Chat Service."""
 
+import hashlib
 import json
 import logging
+import time
 from typing import Any, Dict, List
 
 from google import genai
 
 from app.core.config import settings
+from app.services.redis_service import get_cached_query, set_cached_query
 
 logger = logging.getLogger(__name__)
 
@@ -113,6 +116,7 @@ async def generate_rag_chat_response(
     history: List[Dict[str, str]],
 ) -> Dict[str, Any]:
     """Generate answer grounded in retrieved paper chunks."""
+    start_ts = time.perf_counter()
 
     # 1. Handle empty retrieval results
     if not contexts:
@@ -121,7 +125,39 @@ async def generate_rag_chat_response(
                 "No relevant information was found in the retrieved papers to answer your question."
             ),
             "citations": [],
+            "cached": False,
+            "latency_ms": round((time.perf_counter() - start_ts) * 1000, 2),
         }
+
+    # Check Redis cache for standalone (first-turn) queries
+    cache_key: str | None = None
+    if not history:
+        fingerprint = json.dumps(
+            {
+                "q": " ".join(question.lower().split()),
+                "ctx": [
+                    (c.get("paper_id"), c.get("chunk_index"), c.get("content", "")[:120])
+                    for c in contexts
+                ],
+            },
+            sort_keys=True,
+        )
+        cache_key = f"rag_cache:{hashlib.sha256(fingerprint.encode('utf-8')).hexdigest()}"
+        try:
+            cached_payload = await get_cached_query(cache_key, as_json=True)
+            if (
+                isinstance(cached_payload, dict)
+                and isinstance(cached_payload.get("answer"), str)
+                and isinstance(cached_payload.get("citations"), list)
+            ):
+                return {
+                    "answer": cached_payload["answer"],
+                    "citations": cached_payload["citations"],
+                    "cached": True,
+                    "latency_ms": round((time.perf_counter() - start_ts) * 1000, 2),
+                }
+        except Exception:
+            pass
 
     # 2. Format retrieved paper chunks with paper title and page numbers
     formatted_contexts = []
@@ -248,8 +284,19 @@ Follow the system instructions and provide citations using the citation indices.
             citation_entry["page_number"] = chunk["page_number"]
         citations.append(citation_entry)
 
-    # 9. Return answer and citation metadata
-    return {
+    # 9. Cache standalone response in Redis and return answer + telemetry
+    result_payload = {
         "answer": answer.strip(),
         "citations": citations,
+    }
+    if cache_key:
+        try:
+            await set_cached_query(cache_key, result_payload, expire_seconds=3600)
+        except Exception:
+            pass
+
+    return {
+        **result_payload,
+        "cached": False,
+        "latency_ms": round((time.perf_counter() - start_ts) * 1000, 2),
     }

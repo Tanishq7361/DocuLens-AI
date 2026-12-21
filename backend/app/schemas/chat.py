@@ -40,3 +40,5 @@ class ChatResponse(BaseModel):
 
     answer: str
     citations: List[CitationSource] = Field(default_factory=list)
+    cached: bool = False
+    latency_ms: Optional[float] = None
