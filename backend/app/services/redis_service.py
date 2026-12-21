@@ -13,8 +13,20 @@ redis_client: Optional[aioredis.Redis] = None
 
 
 def _sanitize_redis_url(raw_url: str) -> str:
-    """Strip accidental quotes or whitespace from REDIS_URL."""
-    return raw_url.strip().strip('"').strip("'").strip()
+    """Normalize REDIS_URL by stripping quotes, whitespace, and CLI prefixes."""
+    url = raw_url.strip().strip('"').strip("'").strip()
+    if url.startswith("redis-cli"):
+        # Handle pasted Upstash CLI snippets like: redis-cli --tls -u redis://...
+        parts = url.split()
+        for part in reversed(parts):
+            cleaned = part.strip('"').strip("'")
+            if cleaned.startswith(("redis://", "rediss://")):
+                url = cleaned
+                break
+    # Upstash Redis requires TLS (rediss://)
+    if url.startswith("redis://") and "upstash.io" in url:
+        url = "rediss://" + url[len("redis://") :]
+    return url
 
 
 def get_redis_client() -> aioredis.Redis:
@@ -72,7 +84,8 @@ async def check_redis_connection() -> bool:
     try:
         res = await client.ping()
         return bool(res)
-    except Exception:
+    except Exception as exc:
+        logger.warning(f"Redis ping failed: {exc}")
         return False
 
 

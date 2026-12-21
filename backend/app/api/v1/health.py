@@ -33,11 +33,13 @@ async def health_check(
         print(f"HEALTH CHECK DB ERROR: {e}")
 
     redis_status = "disconnected"
+    redis_error = None
     try:
         if await check_redis_connection():
             redis_status = "connected"
-    except Exception:
+    except Exception as e:
         redis_status = "disconnected"
+        redis_error = str(e)
 
     is_healthy = db_status == "connected" and redis_status == "connected"
 
@@ -50,4 +52,6 @@ async def health_check(
     }
     if db_error:
         res["database_error"] = db_error
+    if redis_error:
+        res["redis_error"] = redis_error
     return res
