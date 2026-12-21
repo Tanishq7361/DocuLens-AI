@@ -17,7 +17,7 @@ from app.services.redis_service import check_redis_connection
 router = APIRouter()
 
 
-@router.get("/health", summary="Perform API health check")
+@router.api_route("/health", methods=["GET", "HEAD"], summary="Perform API health check")
 async def health_check(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> dict[str, Any]:
